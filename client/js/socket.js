@@ -74,8 +74,8 @@ function updateUserStatus() {
 }
 
 
-socketURL = window.SERVER_URL || "http://localhost:3000";
-socket = io.connect(socketURL);
+socketURL = window.SERVER_URL;
+socket = window.SOLO_MODE ? createLocalSocket() : io.connect(socketURL);
 
 socket.on("connect", function () {
     socket.emit("connection", {

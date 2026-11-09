@@ -521,8 +521,14 @@
 </div>
 <div class="announcement"></div>
 <script>
-    // Inject server URL for deployment environment configuration
-    window.SERVER_URL = window.SERVER_URL || "http://localhost:3000";
+    // Set window.SERVER_URL here to point at a different server; by default the page's own origin is used
+    window.SERVER_URL = window.SERVER_URL ||
+        (location.protocol.startsWith("http") ? location.origin : "http://localhost:3000");
+    // Solo mode runs without a server (GitHub Pages). Force either way with ?mode=solo or ?mode=online
+    (function () {
+        const mode = new URLSearchParams(location.search).get("mode");
+        window.SOLO_MODE = mode ? mode === "solo" : location.hostname.endsWith(".github.io");
+    })();
 </script>
 <script src="https://d3js.org/d3.v5.min.js"></script>
 <script src="//unpkg.com/d3-force-surface/dist/d3-force-surface.min.js"></script>
@@ -531,6 +537,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.3/socket.io.min.js" crossorigin="anonymous"></script>
 <script src="../core/simNode.js"></script>
 <script src="js/main.js"></script>
+<script src="js/localmode.js"></script>
 <script src="js/socket.js"></script>
 <script type="text/javascript">
     var initParams, virusData, keyFacts;
@@ -558,6 +565,7 @@
                 keyFacts.forEach(e => e.status = 0);
                 getVirus(virusData);
                 $("img").attr("draggable", "false");
+                if (window.SOLO_MODE) socket.emit("login", {studentID: "solo"});
             })
     }
     window.onresize = function() {

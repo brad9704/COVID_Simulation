@@ -1,6 +1,6 @@
 /*ver.2022.11.01.01*/
 // noinspection HttpUrlsUsage
-const SERVER_URL = window.SERVER_URL || "http://localhost:3000";
+const SERVER_URL = window.SERVER_URL;
 var ONLINE = true;
 var createNewInfectious = false;
 var prev_vaccine = 0;

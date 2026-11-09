@@ -156,7 +156,14 @@ function getOrCreateRoom(school) {
         rooms.set(school, {
             school,
             teamType: teamCfg.teamType || "COOP",
-            students: [],
+            students: getStudents(school).map(rec => ({
+                studentID: String(rec.studentID || rec.id),
+                name: rec.name || rec.studentName || String(rec.studentID || rec.id),
+                socketID: null,
+                status: "OFFLINE",
+                host: false,
+                hint: {}
+            })),
             hint: {}
         });
     }
@@ -375,6 +382,7 @@ io.on("connection", socket => {
     // ---- disconnect ----
     socket.on("disconnect", () => {
         if (!currentStudent || !currentRoom) return;
+        if (currentStudent.socketID !== socket.id) return; // student already re-logged in on a newer socket
         currentStudent.status = "OFFLINE";
         currentStudent.socketID = null;
 

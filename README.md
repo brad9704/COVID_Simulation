@@ -13,6 +13,16 @@ server/   Express REST API + Socket.IO 멀티플레이어 서버
 
 ## 실행
 
+### 싱글플레이 (서버 없음, GitHub Pages)
+
+`https://<계정>.github.io/COVID_Simulation/`에 접속하면 로그인 없이 혼자 플레이합니다.
+GitHub Pages(`*.github.io`)에서는 자동으로 싱글 모드가 되며, 다른 곳에서는 주소 끝에 `?mode=solo`를 붙이면 됩니다.
+싱글 모드는 서버 이벤트를 브라우저 안에서 대신 처리하므로(`client/js/localmode.js`) 점수 저장이나 멀티플레이는 없습니다.
+
+저장소 설정에서 **Settings → Pages → Build and deployment → Source: Deploy from a branch → `master` / `(root)`** 로 한 번 켜면 배포됩니다.
+
+### 멀티플레이 (서버)
+
 ```bash
 cd server
 npm install
@@ -20,10 +30,8 @@ cp .env.example .env    # 필요 시 SERVER_PORT, DATA_DIR 수정
 node index.js
 ```
 
-서버가 `client/`와 `core/`를 정적 파일로 함께 서빙하므로 브라우저에서 `http://localhost:3000/game.html`로 접속합니다.
-클라이언트는 로그인과 멀티플레이 동기화에 Socket.IO를 사용하므로 서버가 실행 중이어야 합니다.
-
-배포 환경에서 서버 주소가 다르면 `client/game.html`에서 `window.SERVER_URL`을 설정합니다.
+서버가 `client/`와 `core/`를 정적 파일로 함께 서빙하므로 브라우저에서 `http://<서버 주소>:3000/game.html`로 접속합니다.
+멀티 모드는 로그인과 팀 동기화에 Socket.IO를 사용하므로 서버가 실행 중이어야 합니다. 주소를 직접 지정하려면 `client/game.html`에서 `window.SERVER_URL`을 설정하고, 서버 없이 쓰는 주소에서 멀티로 강제하려면 `?mode=online`을 붙입니다.
 
 ## 서버 데이터
 
