@@ -2,6 +2,8 @@
 // noinspection HttpUrlsUsage
 const SERVER_URL = window.SERVER_URL;
 var ONLINE = true;
+var statFreeEdit = false;
+const STAT_FREE_MAX = 40;
 var createNewInfectious = false;
 var prev_vaccine = 0;
 
@@ -82,8 +84,31 @@ function selectVirus (name, virusInfo) {
         role = "Defense";
         $("text.virus.name").text(name);
         $("input.virus.name").val(name).attr("disabled", "true");
-        $("input.stat").attr("disabled","true").css("cursor", "default");
-        d3.selectAll("input.stat").style("color","#ffe349").style("background-color","#ffe349");
+        if (statFreeEdit) {
+            $("input.stat").attr("disabled", null).css("cursor", "pointer");
+            d3.selectAll("input.stat").style("color","rgba(0,0,0,0)").style("background","none");
+        } else {
+            $("input.stat").attr("disabled","true").css("cursor", "default");
+            d3.selectAll("input.stat").style("color","#ffe349").style("background-color","#ffe349");
+        }
+    }
+}
+
+/* Solo mode: show the SETTING panel and let the player tune the preset virus without a point cap */
+function enableStatEditing() {
+    statFreeEdit = true;
+    $("div.login.form").hide();
+    $("div.stat.left").show();
+    selectVirus($("select.virus.selection").val(), virusData);
+}
+
+function clear_stat() {
+    if (role === "Attack") {
+        ["stat1", "stat2", "stat3", "stat4"].forEach(e => {
+            for (let i = 0; i < 25; i++) change_stat(e, -1);
+        });
+    } else if (statFreeEdit) {
+        selectVirus($("select.virus.selection").val(), virusData);
     }
 }
 
@@ -125,7 +150,7 @@ function get_params(init) {
     param["duration"]["I1-R1"][1] += Math.floor(stat.stat2 / 3);
     param["TPC_base"] += stat.stat3 * 0.003;
     for (const age in param["age_severe"]) {
-        param["age_severe"][age] *= (1 + stat.stat4 * 0.02);
+        param["age_severe"][age] = Math.min(1, param["age_severe"][age] * (1 + stat.stat4 * 0.02));
     }
 
     return param;
@@ -849,13 +874,16 @@ function reset_stat() {
     };
     for (let i=1;i<5;i++) {
         $("output.stat.value." + "stat" + i).text(stat["stat" + i]);
-        $("output.stat.value.total").text(stat["total"]);
+        $("output.stat.value.total").text(statFreeEdit ? "∞" : stat["total"]);
     }
 }
 
 function change_stat(stat_index, direction, FLAG_IGNORE=false) {
     if (!FLAG_IGNORE) {
-        if (direction > 0 && stat.total > 0) {
+        if (statFreeEdit) {
+            const next = stat[stat_index] + direction;
+            if (next >= 0 && next <= STAT_FREE_MAX) stat[stat_index] = next;
+        } else if (direction > 0 && stat.total > 0) {
             stat.total--;
             stat[stat_index] += direction;
         } else if (direction < 0 && stat[stat_index] > 0) {
@@ -867,7 +895,7 @@ function change_stat(stat_index, direction, FLAG_IGNORE=false) {
     }
 
     $("output.stat.value." + stat_index).text(stat[stat_index]);
-    $("output.stat.value.total").text(stat["total"]);
+    $("output.stat.value.total").text(statFreeEdit ? "∞" : stat["total"]);
     let param = get_params(initParams);
     let stat_res = prob_calc(param);
 

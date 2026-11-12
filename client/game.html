@@ -402,12 +402,7 @@
                         </tr>
                     </table>
                     <text><output class="stat value total">25</output></text>
-                    <div class="stat button clear" onclick="if (role === 'Attack') {
-                        ['stat1','stat2','stat3','stat4'].forEach(e => {
-                            for (let i=0;i<25;i++) {
-                                change_stat(e,-1);
-                            }
-                        });}"></div>
+                    <div class="stat button clear" onclick="clear_stat()"></div>
                 </div>
                 <div class="login form">
                     <img src="img/시작화면%20-%20로그인창@2x.png" alt="" class="rescale" style="position: absolute">
@@ -565,7 +560,10 @@
                 keyFacts.forEach(e => e.status = 0);
                 getVirus(virusData);
                 $("img").attr("draggable", "false");
-                if (window.SOLO_MODE) socket.emit("login", {studentID: "solo"});
+                if (window.SOLO_MODE) {
+                    enableStatEditing();
+                    socket.emit("login", {studentID: "solo"});
+                }
             })
     }
     window.onresize = function() {
